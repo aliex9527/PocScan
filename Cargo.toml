@@ -10,6 +10,11 @@ publish = false
 name = "PocScan"
 path = "src/main.rs"
 
+# 构建后把 ico 写进 exe 资源（替代原先的 Python 脚本）
+[[bin]]
+name = "embed_icon"
+path = "tools/embed_icon.rs"
+
 [dependencies]
 chrono = "0.4.46"
 eframe = { version = "0.38.0", default-features = false, features = ["glow", "default_fonts"] }
