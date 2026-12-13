@@ -124,6 +124,23 @@ PocScan.exe --bench-import <目录> [db路径]
 | `POCSCAN_IMPORT_DIR` | 启动时自动导入的模板目录 |
 | `POCSCAN_AUTOSCAN` | 设为 `1` 时导入后立即开扫 |
 
+## 开发工具（win_probe）
+
+界面回归用的小工具，和主程序同一个 crate、纯 Rust 零依赖，不参与 PocScan 运行时：
+
+```bat
+target\release\win_probe.exe list                          :: 列出所有可见窗口标题
+target\release\win_probe.exe rect PocScan                  :: 客户区矩形 + DPI 缩放
+target\release\win_probe.exe focus PocScan --max           :: 置顶 / 最大化
+target\release\win_probe.exe shot out.png [x y w h]        :: 截整屏或指定区域
+target\release\win_probe.exe shotwin PocScan out.png       :: 截窗口客户区（--focus 先置顶）
+target\release\win_probe.exe wclick PocScan 50 137         :: 按客户区坐标点击
+target\release\win_probe.exe probe PocScan 50 137 out.png  :: 连点两次后截图（防坐标漂移）
+target\release\win_probe.exe icon PocScan.exe icon.png     :: 导出 exe 图标（大/小两档）
+```
+
+`title` 按「完全相同 > 以它开头 > 包含」的优先级匹配窗口标题，避免把浏览器标签页当成目标窗口。截图 PNG 用「存储型 deflate」写出，不引入压缩库，所以文件体积接近原始像素。
+
 ## 目录结构
 
 ```
@@ -144,7 +161,7 @@ src/
 
 tools/
 ├── embed_icon.rs  构建期把 ico 写进 exe 资源（纯 Rust，零依赖）
-└── *.py           开发期截图 / 点击 / 窗口核对脚本，不参与构建
+└── win_probe.rs   开发期界面核对：截屏 / 点击 / 窗口矩形 / DPI / 图标导出
 ```
 
 ## 免责声明
