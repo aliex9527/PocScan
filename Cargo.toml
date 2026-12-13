@@ -15,6 +15,11 @@ path = "src/main.rs"
 name = "embed_icon"
 path = "tools/embed_icon.rs"
 
+# 开发期 GUI 核对：截图 / 点击 / 窗口矩形 / 图标导出
+[[bin]]
+name = "win_probe"
+path = "tools/win_probe.rs"
+
 [dependencies]
 chrono = "0.4.46"
 eframe = { version = "0.38.0", default-features = false, features = ["glow", "default_fonts"] }
