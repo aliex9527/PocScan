@@ -93,7 +93,6 @@ http:
    ```
 
 2. 工程路径必须是 **纯 ASCII**（`D:\pocscan-rs` 这样可以；含中文的路径会让 mingw 的 `ld` 失败）。
-3. Python 3（仅用于嵌入 exe 图标，不是运行时依赖）。
 
 依赖全部为纯 Rust 或被 `ureq` 走 Windows 系统 API（`native-tls` → schannel），**不需要 C 编译器**。
 
@@ -101,10 +100,10 @@ http:
 git clone https://github.com/aliex9527/PocScan.git
 cd PocScan
 cargo build --release
-python tools/embed_icon.py target/release/PocScan.exe assets/app_icon.ico
+target\release\embed_icon.exe target\release\PocScan.exe assets\app_icon.ico
 ```
 
-产物为 `target/release/PocScan.exe`。图标通过 `tools/embed_icon.py` 直接写 `RT_ICON` / `RT_GROUP_ICON` 资源（ctypes 调 Win32 API），因此不依赖 `windres` / `rc.exe`。
+产物为 `target/release/PocScan.exe`。图标由同仓库的 `embed_icon` 目标（`tools/embed_icon.rs`）写入：直接调 kernel32 的 `BeginUpdateResourceW` / `UpdateResourceW` 写 `RT_ICON` / `RT_GROUP_ICON`，**纯 Rust、零第三方依赖**，因此既不需要 Python，也不依赖 `windres` / `rc.exe`。`cargo build --release` 会一并编译它，只多一个 exe，不影响 PocScan 本体。
 
 ## 命令行
 
@@ -142,6 +141,10 @@ src/
 ├── theme.rs      深色 / 浅色主题
 ├── selftest.rs   自检与导入基准
 └── ui/           7 个页面
+
+tools/
+├── embed_icon.rs  构建期把 ico 写进 exe 资源（纯 Rust，零依赖）
+└── *.py           开发期截图 / 点击 / 窗口核对脚本，不参与构建
 ```
 
 ## 免责声明
