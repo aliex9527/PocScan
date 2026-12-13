@@ -1,0 +1,26 @@
+id: demo-header-check
+info:
+  name: 服务指纹识别（或组合）
+  author: demo
+  severity: low
+  description: 通过响应头或状态码任意一项判断
+  tags: demo,fingerprint
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    matchers-condition: or
+    matchers:
+      - type: word
+        part: header
+        words:
+          - "text/html"
+      - type: regex
+        part: body
+        regex:
+          - "Index of /"
+      - type: dsl
+        condition: and
+        dsl:
+          - "status_code == 200"
+          - "contains(body, 'html')"

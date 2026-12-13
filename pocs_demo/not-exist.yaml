@@ -1,0 +1,16 @@
+id: demo-missing-path
+info:
+  name: 不存在的路径（用于验证未命中）
+  author: demo
+  severity: info
+  description: 该路径不应命中，用来确认未命中不会误报
+  tags: demo,negative
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/__pocscan_not_exist__"
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "unlikely-string-xyz"

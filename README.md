@@ -1,0 +1,153 @@
+# PocScan
+
+本地化的 POC 模板管理与批量扫描工具。Rust 重写版，Windows 单文件绿色版。
+
+- **版本**：v1.0.1
+- **平台**：Windows 10 / 11（x64）
+- **界面**：egui / eframe（glow 后端）
+- **许可**：MIT
+
+所有模板、任务和结果都保存在本机，不上传任何数据；除启动时向公共接口查询一次本机公网地址（仅用于界面显示）外，不做任何联网通信。
+
+## 特性
+
+| 能力 | 说明 |
+| --- | --- |
+| POC 模板库 | 导入目录 / 单个 YAML，按 ID 与严重级别去重入库，支持关键字搜索与严重级别筛选 |
+| 模板编辑器 | 等宽编辑、YAML 校验、语法检查与保存入库 |
+| 多协议扫描 | raw HTTP 请求、请求路径与变量渲染，`https` / `http` 自动展开 |
+| 匹配器 | `word` / `regex` / `binary` / `size` / `status` / `dsl`，支持 `condition` 组合与取反 |
+| 提取器 | `regex` / `kval` / `json` / `dsl`，多结果落表 |
+| DSL 求值 | 58 个内置函数（哈希、编解码、字符串、集合），手写解析器，**不使用 eval** |
+| 带外检测 | 本机监听与自建 DNSLog 两种模式，回连记录随结果落库 |
+| 限速与并发 | 全局令牌桶限速、按线程并发、超时与失败重试 |
+| 代理 | HTTP / SOCKS5 代理，跟随跳转与 Cookie 复用可配 |
+| 结果导出 | CSV（UTF-8 BOM）/ XLSX / DOCX |
+
+## 下载与运行
+
+从 [Releases](https://github.com/aliex9527/PocScan/releases) 下载 `PocScan.exe`，双击即可，无需安装、无需 .NET / VC++ 运行时。
+
+**关于"单文件"**：程序本体就是一个 `PocScan.exe`，不写注册表、不装服务。但首次运行会在 **exe 同级目录** 生成数据文件：
+
+```
+PocScan.exe
+data/
+└── pocscan.db      # redb 单文件数据库：模板、扫描任务、命中结果
+```
+
+也就是说：**分发给别人时给一个 exe 就够了**；把自己积累的 POC 库一起带走时，连 `data` 目录一起复制即可。数据目录不可写时（例如放在只读盘）会自动退回到 `%TEMP%\pocscan-rs.db`，界面照常启动。
+
+## 界面
+
+左侧 7 个页面：
+
+| 页面 | 作用 |
+| --- | --- |
+| POC 库 | 浏览、导入和管理本地 POC 模板 |
+| POC 编辑器 | 编写、校验和调试 POC 模板 |
+| 扫描任务 | 选择目标与 POC 并发起扫描 |
+| 扫描结果 | 按任务查看命中详情并导出报告 |
+| 配置 | 扫描参数（并发、超时、代理等） |
+| 设置 | 外观、带外服务与数据管理 |
+| 关于 | 版本信息、能力清单与免责声明 |
+
+侧栏底部显示本机 IP、公网出口与当前 POC 库条数。
+
+## 模板格式
+
+采用 nuclei 风格的 YAML，例如：
+
+```yaml
+id: header-check
+info:
+  name: 响应头特征检测
+  severity: info
+  tags: demo,http
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    matchers:
+      - type: word
+        part: header
+        words:
+          - "Server:"
+        condition: or
+    extractors:
+      - type: kval
+        kval:
+        - server
+```
+
+`pocs_demo/` 下有三个可直接导入的示例模板。
+
+## 构建
+
+前置条件：
+
+1. Rust stable 工具链。本机使用 `stable-x86_64-pc-windows-gnu`，需要 `dlltool` / `ld` 在 `PATH` 中（例如 MinGW 的 `bin` 目录）：
+
+   ```bat
+   set PATH=D:\mingw64\bin;%USERPROFILE%\.cargo\bin;%PATH%
+   ```
+
+2. 工程路径必须是 **纯 ASCII**（`D:\pocscan-rs` 这样可以；含中文的路径会让 mingw 的 `ld` 失败）。
+3. Python 3（仅用于嵌入 exe 图标，不是运行时依赖）。
+
+依赖全部为纯 Rust 或被 `ureq` 走 Windows 系统 API（`native-tls` → schannel），**不需要 C 编译器**。
+
+```bat
+git clone https://github.com/aliex9527/PocScan.git
+cd PocScan
+cargo build --release
+python tools/embed_icon.py target/release/PocScan.exe assets/app_icon.ico
+```
+
+产物为 `target/release/PocScan.exe`。图标通过 `tools/embed_icon.py` 直接写 `RT_ICON` / `RT_GROUP_ICON` 资源（ctypes 调 Win32 API），因此不依赖 `windres` / `rc.exe`。
+
+## 命令行
+
+```bat
+PocScan.exe                       :: 正常启动界面
+PocScan.exe --selftest [port]     :: 自检：本地起 HTTP 服务 + 导入样例 + 扫描 + 导出 + 带外回连
+PocScan.exe --bench-import <目录> [db路径]
+                                  :: 导入性能基准（含二次导入，验证文件级缓存）
+```
+
+环境变量（主要用于自动化与界面回归测试）：
+
+| 变量 | 作用 |
+| --- | --- |
+| `POCSCAN_PAGE` | 启动时直接跳转的页面 key（`library` / `editor` / `scan` / `results` / `config` / `settings` / `about`） |
+| `POCSCAN_THEME` | `dark` / `light` |
+| `POCSCAN_TARGETS` | 预填扫描目标（换行分隔） |
+| `POCSCAN_IMPORT_DIR` | 启动时自动导入的模板目录 |
+| `POCSCAN_AUTOSCAN` | 设为 `1` 时导入后立即开扫 |
+
+## 目录结构
+
+```
+src/
+├── main.rs       入口、CLI 分发、窗口与图标
+├── model.rs      模板解析（YAML → PocTemplate）
+├── store.rs      redb 存储层（模板 / 任务 / 结果）
+├── engine.rs     扫描调度：并发、限速、重试、取消
+├── http.rs       HTTP 客户端封装（ureq）
+├── matchers.rs   匹配器与提取器引擎
+├── dsl.rs        DSL 词法 / 语法 / 求值
+├── dnslog.rs     带外检测：本机监听与 DNSLog 查询
+├── netinfo.rs    公网地址查询
+├── report.rs     CSV / XLSX / DOCX 导出
+├── theme.rs      深色 / 浅色主题
+├── selftest.rs   自检与导入基准
+└── ui/           7 个页面
+```
+
+## 免责声明
+
+本工具仅用于已获得授权的安全测试、资产自查与教学演示。使用者应自行确保对目标拥有合法测试授权，并遵守所在地法律法规。因未经授权使用本工具造成的任何后果，由使用者自行承担。
+
+## 许可证
+
+MIT

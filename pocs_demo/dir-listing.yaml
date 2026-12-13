@@ -1,0 +1,25 @@
+id: demo-dir-listing
+info:
+  name: 目录列表暴露检测
+  author: demo
+  severity: medium
+  description: 目标根路径返回了目录列表页
+  tags: demo,misconfig,dir
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "Directory listing"
+      - type: status
+        status:
+          - 200
+    extractors:
+      - type: regex
+        part: body
+        regex:
+          - "<title>([^<]+)</title>"

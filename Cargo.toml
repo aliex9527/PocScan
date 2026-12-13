@@ -1,0 +1,35 @@
+[package]
+name = "pocscan-rs"
+version = "1.0.1"
+edition = "2024"
+description = "PocScan POC 管理与批量扫描器"
+authors = ["PocScan"]
+license = "MIT"
+
+[[bin]]
+name = "PocScan"
+path = "src/main.rs"
+
+[dependencies]
+chrono = "0.4.46"
+eframe = { version = "0.38.0", default-features = false, features = ["glow", "default_fonts"] }
+egui = "0.38.0"
+egui_extras = "0.38.0"
+redb = "5.0.1"
+regex = "1.13.2"
+rust_xlsxwriter = "0.105.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+# native-tls 在 Windows 上走 schannel（系统 API），避免引入需要 C 编译的 aws-lc-sys
+ureq = { version = "3.6.0", default-features = false, features = ["native-tls", "gzip", "brotli", "json", "charset", "cookies", "socks-proxy"] }
+walkdir = "3.1.0"
+yaml-rust2 = "0.13.2"
+# 只开纯 Rust 的 deflate，避免 bzip2 / zstd 的 C 依赖
+zip = { version = "9.9.0", default-features = false, features = ["deflate", "time"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+panic = "abort"
+strip = true
