@@ -8,13 +8,15 @@ export LC_ALL=en_US.UTF-8
 
 APP_NAME="PocScan"
 BUNDLE_ID="com.aliex9527.pocscan"
-VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+# Cargo.toml 是 CRLF 存进仓库的，sed 会把 \r 一起带出来，必须剔掉
+VERSION="$(sed -n 's/^version = "\(.*\)".*/\1/p' Cargo.toml | tr -d '\r' | head -1)"
 DIST="dist"
 BUNDLE="$DIST/$APP_NAME.app"
 ARM="target/aarch64-apple-darwin/release/$APP_NAME"
 X64="target/x86_64-apple-darwin/release/$APP_NAME"
 
 rm -rf "$DIST" build
+echo "version=[${VERSION}]"
 mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources" build/icon.iconset
 
 echo "== lipo: version ${VERSION} =="
