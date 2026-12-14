@@ -594,6 +594,12 @@ impl PocStore {
 
 /// 数据目录：程序同级的 `data/`，与原版一致。
 pub fn default_data_dir() -> PathBuf {
+    // macOS：.app 里的可执行文件位于 Contents/MacOS/，数据写进 bundle 会被签名校验拦下，
+    // 改放 ~/Library/Application Support/PocScan。
+    #[cfg(target_os = "macos")]
+    if let Some(home) = std::env::var_os("HOME") {
+        return PathBuf::from(home).join("Library/Application Support/PocScan");
+    }
     let mut dir = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("."));
     dir.pop();
     dir.push("data");
