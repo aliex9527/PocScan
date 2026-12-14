@@ -1,0 +1,57 @@
+name: macOS build
+
+# 在 GitHub 的 macOS runner 上编通用二进制（arm64 + x86_64），打包 .app 并上传到 Release。
+# 本机是 Windows，无法本地产出 mach-o，所以走这条路。
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/macos.yml"
+      - ".github/scripts/make_app.sh"
+      - "src/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "assets/**"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Rust 与双架构目标
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
+      - name: 缓存 cargo 构建
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: macos-cargo-${{ hashFiles('Cargo.lock') }}
+
+      - name: 编译（arm64 / x86_64）
+        run: |
+          cargo build --release --bin PocScan --target aarch64-apple-darwin
+          cargo build --release --bin PocScan --target x86_64-apple-darwin
+
+      - name: 组装 PocScan.app
+        run: bash .github/scripts/make_app.sh
+
+      - name: 上传构建产物（备用）
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocscan-macos-universal
+          path: dist/*.zip
+
+      - name: 上传到 Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload v1.0.1 dist/*.zip --clobber
