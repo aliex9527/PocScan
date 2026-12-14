@@ -1,0 +1,7 @@
+# 统一换行，避免 shell 脚本在 macOS / Linux runner 上因 CRLF 报错
+* text=auto
+*.sh text eol=lf
+*.yml text eol=lf
+*.rs text eol=lf
+*.md text eol=lf
+Cargo.toml text eol=lf
