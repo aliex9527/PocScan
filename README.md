@@ -5,7 +5,7 @@
 - **版本**：v1.0.1
 - **平台**：Windows 10 / 11（x64）；macOS 11+（Apple Silicon / Intel 通用二进制）
 - **界面**：egui / eframe（glow 后端）
-- **授权**：All rights reserved（未附带开源许可证）
+- **许可**：GPL-3.0（仅第 3 版，见 [LICENSE](LICENSE)）
 
 所有模板、任务和结果都保存在本机，不上传任何数据；除启动时向公共接口查询一次本机公网地址（仅用于界面显示）外，不做任何联网通信。
 
@@ -197,6 +197,6 @@ tools/
 
 ## 许可证
 
-Copyright © 2026 aliex9527. **All rights reserved.**
+GNU General Public License v3.0（仅第 3 版），Copyright © 2026 aliex9527。全文见 [LICENSE](LICENSE)。
 
-本项目当前未附带明确开源许可证，仅供个人使用。如需分发或二次开发，请先联系作者确认授权。
+可以自由使用、修改、分发（含商业用途），但**衍生作品必须以 GPL-3.0 同样开源，并向接收者提供完整源码**；分发时需保留版权与许可声明、附上许可全文。软件按「原样」提供，不附带任何担保。
