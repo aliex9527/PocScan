@@ -4,7 +4,6 @@ version = "1.0.1"
 edition = "2024"
 description = "PocScan POC 管理与批量扫描器"
 authors = ["PocScan"]
-license = "MIT"
 publish = false
 
 [[bin]]
