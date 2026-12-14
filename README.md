@@ -3,7 +3,7 @@
 本地化的 POC 模板管理与批量扫描工具。Rust 重写版，Windows 单文件绿色版。
 
 - **版本**：v1.0.1
-- **平台**：Windows 10 / 11（x64）
+- **平台**：Windows 10 / 11（x64）；macOS 11+（Apple Silicon / Intel 通用二进制）
 - **界面**：egui / eframe（glow 后端）
 - **授权**：All rights reserved（未附带开源许可证）
 
