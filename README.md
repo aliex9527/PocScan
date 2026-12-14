@@ -38,6 +38,17 @@ data/
 
 也就是说：**分发给别人时给一个 exe 就够了**；把自己积累的 POC 库一起带走时，连 `data` 目录一起复制即可。数据目录不可写时（例如放在只读盘）会自动退回到 `%TEMP%\pocscan-rs.db`，界面照常启动。
 
+### macOS
+
+Release 里另有 `PocScan-1.0.1-macos-universal.zip`：通用二进制（Apple Silicon + Intel），解压得到 `PocScan.app`，拖进「应用程序」即可。数据文件在 `~/Library/Application Support/PocScan/pocscan.db`。
+
+应用没有 Apple 开发者签名（未公证），首次打开会被 Gatekeeper 拦一次：
+
+- 右键点 `PocScan.app` → **打开** → 在弹窗里再点「打开」；或
+- 终端执行 `xattr -dr com.apple.quarantine /Applications/PocScan.app`
+
+如果只想用命令行版本，`PocScan-1.0.1-macos-universal-cli.zip` 里是不带 bundle 的裸二进制。
+
 ## 界面
 
 左侧 7 个页面：
@@ -104,6 +115,22 @@ target\release\embed_icon.exe target\release\PocScan.exe assets\app_icon.ico
 ```
 
 产物为 `target/release/PocScan.exe`。图标由同仓库的 `embed_icon` 目标（`tools/embed_icon.rs`）写入：直接调 kernel32 的 `BeginUpdateResourceW` / `UpdateResourceW` 写 `RT_ICON` / `RT_GROUP_ICON`，**纯 Rust、零第三方依赖**，因此既不需要 Python，也不依赖 `windres` / `rc.exe`。`cargo build --release` 会一并编译它，只多一个 exe，不影响 PocScan 本体。
+
+`embed_icon` 和 `win_probe` 这两个目标调 Windows API，**只能在 Windows 上编译**；其它平台请显式指定主程序：
+
+```bash
+cargo build --release --bin PocScan
+```
+
+### macOS 构建
+
+macOS 版由 GitHub Actions 在真正的 macOS runner 上构建（本仓库 `.github/workflows/macos.yml`）：分别编 `aarch64-apple-darwin` 与 `x86_64-apple-darwin`，`lipo` 合成通用二进制，再组装 `PocScan.app`（`Info.plist` + `AppIcon.icns`，ad-hoc 签名）并上传到 Release。脚本在 `.github/scripts/make_app.sh`。
+
+本机是 macOS 时也可以直接编：
+
+```bash
+cargo build --release --bin PocScan
+```
 
 ## 命令行
 
