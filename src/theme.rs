@@ -198,6 +198,12 @@ pub fn apply(ctx: &egui::Context, mode: ThemeMode) {
 /// 载入中文字体（egui 内置字体没有 CJK，必须挂系统字体）。
 pub fn install_fonts(ctx: &egui::Context) {
     for candidate in [
+        // macOS
+        "/System/Library/Fonts/PingFang.ttc",
+        "/System/Library/Fonts/Hiragino Sans GB.ttc",
+        "/System/Library/Fonts/STHeiti Light.ttc",
+        "/Library/Fonts/Arial Unicode.ttf",
+        // Windows
         "C:/Windows/Fonts/simhei.ttf",
         "C:/Windows/Fonts/Deng.ttf",
         "C:/Windows/Fonts/msyh.ttc",
