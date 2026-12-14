@@ -2,6 +2,9 @@
 # 把两个架构的可执行文件合成通用二进制，组装成 PocScan.app，并打成 zip。
 # 只在 macOS 上运行（CI 里由 .github/workflows/macos.yml 调用）。
 set -euo pipefail
+# runner 上若 locale 不是 UTF-8，bash 会把变量名后面紧跟的多字节字符当成名字的一部分
+export LANG=en_US.UTF-8
+export LC_ALL=en_US.UTF-8
 
 APP_NAME="PocScan"
 BUNDLE_ID="com.aliex9527.pocscan"
@@ -14,7 +17,7 @@ X64="target/x86_64-apple-darwin/release/$APP_NAME"
 rm -rf "$DIST" build
 mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources" build/icon.iconset
 
-echo "== lipo（版本 $VERSION）=="
+echo "== lipo: version ${VERSION} =="
 lipo -create "$ARM" "$X64" -output "$BUNDLE/Contents/MacOS/$APP_NAME"
 chmod +x "$BUNDLE/Contents/MacOS/$APP_NAME"
 lipo -info "$BUNDLE/Contents/MacOS/$APP_NAME"
