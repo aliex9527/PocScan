@@ -18,7 +18,8 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-14
+    # macos-latest 目前是 Apple Silicon（macOS 15）；这个账号上 macos-14 / macos-13 标签不可用
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
