@@ -15,7 +15,7 @@
 | --- | --- |
 | POC 模板库 | 导入目录 / 单个 YAML，按 ID 与严重级别去重入库，支持关键字搜索与严重级别筛选 |
 | 模板编辑器 | 等宽编辑、YAML 校验、语法检查与保存入库 |
-| 多协议扫描 | raw HTTP 请求、请求路径与变量渲染，`https` / `http` 自动展开 |
+| HTTP 扫描 | raw HTTP 请求、请求路径与变量渲染，`https` / `http` 自动展开 |
 | 匹配器 | `word` / `regex` / `binary` / `size` / `status` / `dsl`，支持 `condition` 组合与取反 |
 | 提取器 | `regex` / `kval` / `json` / `dsl`，多结果落表 |
 | DSL 求值 | 58 个内置函数（哈希、编解码、字符串、集合），手写解析器，**不使用 eval** |
