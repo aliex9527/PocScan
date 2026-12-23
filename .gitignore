@@ -1,0 +1,13 @@
+# 构建产物
+/target/
+
+# 本机环境配置（crate 镜像等）
+/.cargo/
+
+# 运行时数据（首次启动自动生成）
+/data/
+/ui_run/
+
+# 自检 / 截图临时文件
+selftest_report.txt
+*.png
